@@ -1,0 +1,255 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "status",
+  "purpose",
+  "voucher_batch",
+  "customer",
+  "issuance_reference",
+  "column_break_voucher",
+  "mobile_no",
+  "masked_mobile_no",
+  "recipient_name",
+  "amount",
+  "currency",
+  "validity_section",
+  "valid_from",
+  "valid_upto",
+  "column_break_validity",
+  "allowed_stores",
+  "redemption_section",
+  "current_redemption",
+  "redeemed_store",
+  "column_break_redemption",
+  "redeemed_sale_ref",
+  "redeemed_on"
+ ],
+ "fields": [
+  {
+   "default": "VCH-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "VCH-.YYYY.-",
+   "reqd": 1
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Active\nReserved\nPending Sale\nRedeemed\nExpired\nCancelled",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Purpose",
+   "options": "Voucher Purpose",
+   "reqd": 1
+  },
+  {
+   "fieldname": "voucher_batch",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Voucher Batch",
+   "no_copy": 1,
+   "options": "Voucher Batch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Funded By (Customer)",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "issuance_reference",
+   "fieldtype": "Data",
+   "label": "Purchase, Payment or Approval Reference",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_voucher",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile No",
+   "permlevel": 1,
+   "reqd": 1,
+   "search_index": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "masked_mobile_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Mobile (Masked)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recipient_name",
+   "fieldtype": "Data",
+   "label": "Recipient Name"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "options": "currency",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "validity_section",
+   "fieldtype": "Section Break",
+   "label": "Validity"
+  },
+  {
+   "default": "Today",
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "valid_upto",
+   "fieldtype": "Date",
+   "label": "Valid Up To",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_validity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Leave empty to allow every enabled store.",
+   "fieldname": "allowed_stores",
+   "fieldtype": "Table MultiSelect",
+   "label": "Participating Stores",
+   "options": "Voucher Allowed Store"
+  },
+  {
+   "fieldname": "redemption_section",
+   "fieldtype": "Section Break",
+   "label": "Redemption"
+  },
+  {
+   "fieldname": "current_redemption",
+   "fieldtype": "Link",
+   "label": "Current Redemption",
+   "no_copy": 1,
+   "options": "Voucher Redemption",
+   "read_only": 1
+  },
+  {
+   "fieldname": "redeemed_store",
+   "fieldtype": "Link",
+   "label": "Redeemed Store",
+   "no_copy": 1,
+   "options": "Voucher Store",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_redemption",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "redeemed_sale_ref",
+   "fieldtype": "Data",
+   "label": "Redeemed Sale Reference",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "redeemed_on",
+   "fieldtype": "Datetime",
+   "label": "Redeemed On",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "OTP Voucher",
+ "name": "OTP Voucher",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Voucher Issuer Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Voucher Finance User"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Voucher Issuer Administrator",
+   "write": 1
+  }
+ ],
+ "search_fields": "masked_mobile_no,status,amount",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "masked_mobile_no",
+ "track_changes": 1
+}
