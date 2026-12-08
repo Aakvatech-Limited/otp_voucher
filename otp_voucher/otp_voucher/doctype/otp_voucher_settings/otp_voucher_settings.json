@@ -1,0 +1,211 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "issuer_section",
+  "issuer_name",
+  "currency",
+  "default_validity_days",
+  "issuer_column",
+  "country_code",
+  "local_number_length",
+  "otp_section",
+  "otp_length",
+  "otp_validity_minutes",
+  "resend_interval_seconds",
+  "max_sends_per_window",
+  "send_window_minutes",
+  "otp_column",
+  "max_failed_attempts",
+  "lockout_minutes",
+  "reservation_minutes",
+  "sms_section",
+  "sms_template",
+  "sms_column",
+  "sender_parameter",
+  "sender_id",
+  "sms_timeout_seconds"
+ ],
+ "fields": [
+  {
+   "fieldname": "issuer_section",
+   "fieldtype": "Section Break",
+   "label": "Issuer"
+  },
+  {
+   "default": "Little More",
+   "description": "Shown in the SMS, for example \"Little More code: 123456\".",
+   "fieldname": "issuer_name",
+   "fieldtype": "Data",
+   "label": "Issuer Name",
+   "reqd": 1
+  },
+  {
+   "default": "TZS",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "default": "365",
+   "fieldname": "default_validity_days",
+   "fieldtype": "Int",
+   "label": "Default Voucher Validity (Days)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "issuer_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "255",
+   "description": "Digits only. Local numbers such as 0712345678 are stored as 255712345678.",
+   "fieldname": "country_code",
+   "fieldtype": "Data",
+   "label": "Mobile Country Code",
+   "reqd": 1
+  },
+  {
+   "default": "9",
+   "description": "Digits after the country code.",
+   "fieldname": "local_number_length",
+   "fieldtype": "Int",
+   "label": "Local Mobile Number Length",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "otp_section",
+   "fieldtype": "Section Break",
+   "label": "OTP Rules"
+  },
+  {
+   "default": "6",
+   "fieldname": "otp_length",
+   "fieldtype": "Int",
+   "label": "OTP Length",
+   "non_negative": 1
+  },
+  {
+   "default": "5",
+   "fieldname": "otp_validity_minutes",
+   "fieldtype": "Int",
+   "label": "OTP Validity (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "default": "60",
+   "fieldname": "resend_interval_seconds",
+   "fieldtype": "Int",
+   "label": "Resend Interval (Seconds)",
+   "non_negative": 1
+  },
+  {
+   "default": "3",
+   "fieldname": "max_sends_per_window",
+   "fieldtype": "Int",
+   "label": "Max OTP Sends per Window",
+   "non_negative": 1
+  },
+  {
+   "default": "15",
+   "fieldname": "send_window_minutes",
+   "fieldtype": "Int",
+   "label": "Send Window (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "otp_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "5",
+   "fieldname": "max_failed_attempts",
+   "fieldtype": "Int",
+   "label": "Max Incorrect Attempts",
+   "non_negative": 1
+  },
+  {
+   "default": "15",
+   "fieldname": "lockout_minutes",
+   "fieldtype": "Int",
+   "label": "Lockout (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "default": "10",
+   "description": "A verified voucher is released if the sale does not start submission in this time.",
+   "fieldname": "reservation_minutes",
+   "fieldtype": "Int",
+   "label": "Reservation Timeout (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sms_section",
+   "fieldtype": "Section Break",
+   "label": "SMS"
+  },
+  {
+   "default": "{issuer_name} code: {otp}. Valid for {minutes} minutes. Give this code only to the {issuer_name} cashier handling your purchase.",
+   "description": "Placeholders: {issuer_name}, {otp}, {minutes}. The gateway comes from SMS Settings.",
+   "fieldname": "sms_template",
+   "fieldtype": "Small Text",
+   "label": "SMS Template",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sms_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Gateway parameter name for the sender, for example \"sender\". Leave empty to use SMS Settings only.",
+   "fieldname": "sender_parameter",
+   "fieldtype": "Data",
+   "label": "Sender ID Parameter"
+  },
+  {
+   "fieldname": "sender_id",
+   "fieldtype": "Data",
+   "label": "Sender ID"
+  },
+  {
+   "default": "15",
+   "fieldname": "sms_timeout_seconds",
+   "fieldtype": "Int",
+   "label": "Gateway Timeout (Seconds)",
+   "non_negative": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "OTP Voucher",
+ "name": "OTP Voucher Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Voucher Issuer Administrator",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
