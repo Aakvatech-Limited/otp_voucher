@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "status",
+  "voucher",
+  "purpose",
+  "voucher_batch",
+  "masked_mobile_no",
+  "amount",
+  "currency",
+  "column_break_redemption",
+  "store",
+  "cashier",
+  "sale_ref",
+  "sale_total",
+  "invoice",
+  "otp_request",
+  "timeline_section",
+  "reserved_at",
+  "reserved_until",
+  "submission_started_at",
+  "column_break_timeline",
+  "redeemed_at",
+  "released_at",
+  "release_reason"
+ ],
+ "fields": [
+  {
+   "default": "VRD-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "VRD-.YYYY.-",
+   "reqd": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Reserved\nPending Sale\nRedeemed\nReleased\nExpired",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "voucher",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Voucher",
+   "options": "OTP Voucher",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "voucher.purpose",
+   "fieldname": "purpose",
+   "fieldtype": "Link",
+   "label": "Purpose",
+   "options": "Voucher Purpose",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "voucher.voucher_batch",
+   "fieldname": "voucher_batch",
+   "fieldtype": "Link",
+   "label": "Voucher Batch",
+   "options": "Voucher Batch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "masked_mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile (Masked)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_redemption",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "store",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Store",
+   "options": "Voucher Store",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cashier",
+   "fieldtype": "Data",
+   "label": "Cashier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sale_ref",
+   "fieldtype": "Data",
+   "label": "Sale Reference",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sale_total",
+   "fieldtype": "Currency",
+   "label": "Sale Total",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice",
+   "fieldtype": "Data",
+   "label": "Store Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "otp_request",
+   "fieldtype": "Link",
+   "label": "OTP Request",
+   "options": "Voucher OTP Request",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "timeline_section",
+   "fieldtype": "Section Break",
+   "label": "Timeline"
+  },
+  {
+   "fieldname": "reserved_at",
+   "fieldtype": "Datetime",
+   "label": "Reserved At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reserved_until",
+   "fieldtype": "Datetime",
+   "label": "Reserved Until",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "submission_started_at",
+   "fieldtype": "Datetime",
+   "label": "Submission Started At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_timeline",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "redeemed_at",
+   "fieldtype": "Datetime",
+   "label": "Redeemed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "released_at",
+   "fieldtype": "Datetime",
+   "label": "Released At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "release_reason",
+   "fieldtype": "Small Text",
+   "label": "Release Reason",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "OTP Voucher",
+ "name": "Voucher Redemption",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Voucher Issuer Administrator"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Voucher Finance User"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
