@@ -2,6 +2,8 @@ import frappe
 import requests
 from frappe.core.doctype.sms_settings.sms_settings import get_headers
 
+from otp_voucher.services.phone import sms_number
+
 
 class SmsDeliveryError(Exception):
 	pass
@@ -35,7 +37,7 @@ class OtpSmsSender:
 		return message
 
 	def _params(self, gateway, mobile_no, message):
-		params = {gateway.message_parameter: message, gateway.receiver_parameter: mobile_no}
+		params = {gateway.message_parameter: message, gateway.receiver_parameter: sms_number(mobile_no)}
 		for row in gateway.get("parameters"):
 			if not row.header:
 				params[row.parameter] = row.value
