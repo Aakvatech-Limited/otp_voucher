@@ -105,11 +105,12 @@ The scheduler must run. Every minute it expires the old reservations. Every day 
 
 ## Setup
 
-1. Open **OTP Voucher Settings**.
-2. Set the issuer name, the currency and the mobile country code. For Tanzania, use `255` and a local number length of `9`.
-3. Set the SMS template. You can use `{otp}`, `{minutes}` and `{issuer_name}` in it.
-4. Set the sender ID parameter and the sender ID that the SMS provider gave you.
-5. Open **SMS Settings** and set the gateway of the SMS provider.
+1. Make sure that **System Settings > Country** is set. A mobile number without a country code, for example `0712345678`, gets the code of this country.
+2. Open **OTP Voucher Settings**.
+3. Set the issuer name and the currency.
+4. Set the SMS template. You can use `{otp}`, `{minutes}` and `{issuer_name}` in it.
+5. Set the sender ID parameter and the sender ID that the SMS provider gave you.
+6. Open **SMS Settings** and set the gateway of the SMS provider.
 
 Do these steps for each store:
 
@@ -134,6 +135,7 @@ The API secret is kept encrypted with the `encryption_key` of the site. Back up 
 ## Security
 
 - The app keeps only an HMAC-SHA256 hash of each code. The site encryption key is the hash key.
+- Mobile numbers are checked with the `phonenumbers` library and saved in the international format, for example `+255-712345678`. The app removes the `+` and the `-` before it sends the SMS.
 - The mobile number field has a higher permission level. Lists and reports show a masked number, for example `255******678`.
 - A store can see and change only the redemptions of that store.
 - Each store API call checks the role and the link to an enabled Voucher Store.
