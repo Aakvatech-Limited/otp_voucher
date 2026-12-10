@@ -4,8 +4,6 @@ from frappe.utils import cint
 DEFAULTS = {
 	"currency": "TZS",
 	"default_validity_days": 365,
-	"country_code": "255",
-	"local_number_length": 9,
 	"otp_length": 6,
 	"otp_validity_minutes": 5,
 	"resend_interval_seconds": 60,
