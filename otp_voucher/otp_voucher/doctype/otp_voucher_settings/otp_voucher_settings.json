@@ -35,8 +35,7 @@
    "label": "Issuer"
   },
   {
-   "default": "Little More",
-   "description": "Shown in the SMS, for example \"Little More code: 123456\".",
+   "description": "The business name shown in the SMS, for example \"ABC Stores code: 123456\".",
    "fieldname": "issuer_name",
    "fieldtype": "Data",
    "label": "Issuer Name",
@@ -182,7 +181,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-10 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "OTP Voucher",
  "name": "OTP Voucher Settings",
