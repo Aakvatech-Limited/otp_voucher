@@ -1,31 +1,47 @@
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, nowdate
 
 from otp_voucher.api import store as store_api
-from otp_voucher.services.phone import InvalidMobileNumber, MobileNumber, mask_mobile
+from otp_voucher.services.phone import (
+	InvalidMobileNumber,
+	MobileNumber,
+	mask_mobile,
+	normalize_mobile,
+	sms_number,
+)
 from otp_voucher.tests.utils import STORE_A, clear_mobile, make_voucher, setup_stores
 
 
 class TestMobileNumber(IntegrationTestCase):
 	def test_normalize(self):
 		for raw in ("0712345678", "+255 712 345 678", "255712345678", "712345678", "00255712345678"):
-			self.assertEqual(MobileNumber(raw, "255", 9).normalize(), "255712345678")
+			self.assertEqual(MobileNumber(raw, "TZ").normalize(), "+255-712345678")
+
+	def test_country_code_overrides_default_region(self):
+		self.assertEqual(MobileNumber("+254 712 345678", "TZ").normalize(), "+254-712345678")
+
+	def test_default_region_comes_from_system_settings(self):
+		with patch("frappe.get_system_settings", return_value="Tanzania"):
+			self.assertEqual(normalize_mobile("0712345678"), "+255-712345678")
 
 	def test_invalid(self):
-		for raw in ("", "12345", "0012345678", "07123456789"):
+		for raw in ("", "12345", "0012345678", "07123456789", "abc"):
 			with self.assertRaises(InvalidMobileNumber):
-				MobileNumber(raw, "255", 9).normalize()
+				MobileNumber(raw, "TZ").normalize()
 
-	def test_mask(self):
-		self.assertEqual(mask_mobile("255712345678"), "255******678")
+	def test_sms_and_mask_use_digits(self):
+		self.assertEqual(sms_number("+255-712345678"), "255712345678")
+		self.assertEqual(mask_mobile("+255-712345678"), "255******678")
 
 
 class TestIssuance(IntegrationTestCase):
 	"""Acceptance tests 1 and 10."""
 
 	def setUp(self):
-		for number in ("255700000201", "255700000202", "255700000301", "255700000302"):
+		for number in ("+255-700000201", "+255-700000202", "+255-700000301", "+255-700000302"):
 			clear_mobile(number)
 
 	def make_batch(self, rows):
@@ -65,26 +81,26 @@ class TestIssuance(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("OTP Voucher", vouchers[0], "status"), "Cancelled")
 
 	def test_individual_gift_and_bonus_record_purpose(self):
-		gift = make_voucher("255700000301", purpose="Gift", issuance_reference="APPROVAL-7")
-		bonus = make_voucher("255700000302", purpose="Bonus")
+		gift = make_voucher("+255-700000301", purpose="Gift", issuance_reference="APPROVAL-7")
+		bonus = make_voucher("+255-700000302", purpose="Bonus")
 		self.assertEqual(gift.purpose, "Gift")
 		self.assertEqual(gift.issuance_reference, "APPROVAL-7")
 		self.assertEqual(bonus.purpose, "Bonus")
 		self.assertEqual(gift.masked_mobile_no, "255******301")
 
 	def test_amount_and_status_are_protected(self):
-		voucher = make_voucher("255700000301")
+		voucher = make_voucher("+255-700000301")
 		voucher.status = "Redeemed"
 		with self.assertRaises(frappe.ValidationError):
 			voucher.save()
 		with self.assertRaises(frappe.ValidationError):
-			make_voucher("255700000302", amount=0)
+			make_voucher("+255-700000302", amount=0)
 
 	def test_no_cash_out_path(self):
 		meta = frappe.get_meta("OTP Voucher")
 		self.assertFalse([f for f in meta.fields if "cash" in f.fieldname or "refund" in f.fieldname])
 		methods = [
-			m for m in dir(frappe.get_doc("OTP Voucher", make_voucher("255700000301").name)) if "cash" in m
+			m for m in dir(frappe.get_doc("OTP Voucher", make_voucher("+255-700000301").name)) if "cash" in m
 		]
 		self.assertEqual(methods, [])
 
