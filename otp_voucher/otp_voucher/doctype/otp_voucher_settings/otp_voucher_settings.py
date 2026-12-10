@@ -14,14 +14,11 @@ POSITIVE_FIELDS = (
 	"max_failed_attempts",
 	"lockout_minutes",
 	"reservation_minutes",
-	"local_number_length",
 )
 
 
 class OTPVoucherSettings(Document):
 	def validate(self):
-		if not (self.country_code or "").isdigit():
-			frappe.throw(_("Mobile Country Code must contain digits only."))
 		for fieldname in POSITIVE_FIELDS:
 			if self.get(fieldname) not in (None, "") and cint(self.get(fieldname)) <= 0:
 				frappe.throw(_("{0} must be more than zero.").format(_(self.meta.get_label(fieldname))))
