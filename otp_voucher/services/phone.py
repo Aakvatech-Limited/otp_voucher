@@ -1,9 +1,11 @@
 import re
 
 import frappe
+import phonenumbers
 from frappe import _
+from phonenumbers import NumberParseException, PhoneNumberType
 
-from otp_voucher.services.settings import get_settings
+MOBILE_TYPES = (PhoneNumberType.MOBILE, PhoneNumberType.FIXED_LINE_OR_MOBILE)
 
 
 class InvalidMobileNumber(frappe.ValidationError):
@@ -11,39 +13,52 @@ class InvalidMobileNumber(frappe.ValidationError):
 
 
 class MobileNumber:
-	"""Normalize a mobile number to <country code><local number> digits."""
+	"""Normalize a mobile number to the Phone field format, such as +255-712345678.
 
-	def __init__(self, raw, country_code=None, local_length=None):
-		settings = get_settings() if country_code is None or local_length is None else None
-		self.raw = raw or ""
-		self.country_code = str(country_code or settings.country_code)
-		self.local_length = int(local_length or settings.local_number_length)
+	A number without a country code takes the country from System Settings."""
+
+	def __init__(self, raw, region=None):
+		self.raw = (raw or "").strip()
+		self.region = region
 
 	def normalize(self):
-		digits = re.sub(r"\D", "", self.raw.strip())
-		local = self._local_part(digits)
-		if not local or len(local) != self.local_length or local.startswith("0"):
-			shown = frappe.utils.escape_html(self.raw) if self.raw else _("Empty")
-			raise InvalidMobileNumber(_("{0} is not a valid mobile number.").format(shown))
-		return self.country_code + local
+		number = self._parse()
+		if not (phonenumbers.is_valid_number(number) and phonenumbers.number_type(number) in MOBILE_TYPES):
+			self._throw()
+		return f"+{number.country_code}-{phonenumbers.national_significant_number(number)}"
 
-	def _local_part(self, digits):
-		if digits.startswith("00" + self.country_code):
-			return digits[2 + len(self.country_code) :]
-		if digits.startswith(self.country_code) and len(digits) == len(self.country_code) + self.local_length:
-			return digits[len(self.country_code) :]
-		if digits.startswith("0") and len(digits) == self.local_length + 1:
-			return digits[1:]
-		return digits
+	def _parse(self):
+		# "00" is the international prefix in most countries, but phonenumbers only
+		# accepts the prefix of the default region (Tanzania uses 000).
+		text = "+" + self.raw[2:] if self.raw.startswith("00") else self.raw
+		try:
+			return phonenumbers.parse(text, self.region or default_region())
+		except NumberParseException:
+			self._throw()
+
+	def _throw(self):
+		shown = frappe.utils.escape_html(self.raw) if self.raw else _("Empty")
+		raise InvalidMobileNumber(_("{0} is not a valid mobile number.").format(shown))
 
 
 def normalize_mobile(raw):
 	return MobileNumber(raw).normalize()
 
 
-def mask_mobile(number):
-	"""Keep the first 3 and last 3 digits: 255712345678 -> 255******678."""
-	number = number or ""
-	if len(number) <= 6:
-		return "*" * len(number)
-	return number[:3] + "*" * (len(number) - 6) + number[-3:]
+def sms_number(mobile_no):
+	"""SMS gateways expect digits only: +255-712345678 -> 255712345678."""
+	return re.sub(r"\D", "", mobile_no or "")
+
+
+def mask_mobile(mobile_no):
+	"""Keep the first 3 and last 3 digits: +255-712345678 -> 255******678."""
+	digits = sms_number(mobile_no)
+	if len(digits) <= 6:
+		return "*" * len(digits)
+	return digits[:3] + "*" * (len(digits) - 6) + digits[-3:]
+
+
+def default_region():
+	country = frappe.get_system_settings("country")
+	code = country and frappe.get_cached_value("Country", country, "code")
+	return (code or "").upper() or None
