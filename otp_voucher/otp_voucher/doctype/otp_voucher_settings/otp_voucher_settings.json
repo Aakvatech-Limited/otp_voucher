@@ -7,10 +7,8 @@
   "issuer_section",
   "issuer_name",
   "currency",
-  "default_validity_days",
   "issuer_column",
-  "country_code",
-  "local_number_length",
+  "default_validity_days",
   "otp_section",
   "otp_length",
   "otp_validity_minutes",
@@ -59,22 +57,6 @@
   {
    "fieldname": "issuer_column",
    "fieldtype": "Column Break"
-  },
-  {
-   "default": "255",
-   "description": "Digits only. Local numbers such as 0712345678 are stored as 255712345678.",
-   "fieldname": "country_code",
-   "fieldtype": "Data",
-   "label": "Mobile Country Code",
-   "reqd": 1
-  },
-  {
-   "default": "9",
-   "description": "Digits after the country code.",
-   "fieldname": "local_number_length",
-   "fieldtype": "Int",
-   "label": "Local Mobile Number Length",
-   "non_negative": 1
   },
   {
    "fieldname": "otp_section",
@@ -181,7 +163,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-10 10:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "OTP Voucher",
  "name": "OTP Voucher Settings",
