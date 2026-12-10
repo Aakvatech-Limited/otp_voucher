@@ -10,7 +10,7 @@ from otp_voucher.services.sms import SmsDeliveryError
 
 STORE_A = "_Test Store A"
 STORE_B = "_Test Store B"
-MOBILE = "255700000101"
+MOBILE = "+255-700000101"
 
 
 class SmsCapture:
