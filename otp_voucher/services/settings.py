@@ -2,7 +2,6 @@ import frappe
 from frappe.utils import cint
 
 DEFAULTS = {
-	"issuer_name": "Little More",
 	"currency": "TZS",
 	"default_validity_days": 365,
 	"country_code": "255",
@@ -25,7 +24,8 @@ def get_settings():
 	"""Return OTP Voucher Settings with defaults for empty values."""
 	doc = frappe.get_cached_doc("OTP Voucher Settings")
 	values = frappe._dict(DEFAULTS)
-	for key in (*DEFAULTS, "sms_template", "sender_parameter", "sender_id"):
+	values.issuer_name = frappe.defaults.get_global_default("company") or ""
+	for key in (*DEFAULTS, "issuer_name", "sms_template", "sender_parameter", "sender_id"):
 		value = doc.get(key)
 		if value in (None, ""):
 			continue
