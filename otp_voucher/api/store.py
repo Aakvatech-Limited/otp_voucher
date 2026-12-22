@@ -9,6 +9,7 @@ from frappe import _
 from otp_voucher.services.otp_flow import OtpFlow
 from otp_voucher.services.reservation import ReservationLifecycle
 from otp_voucher.services.result import Rejection, success
+from otp_voucher.services.voucher_id import VoucherIdFlow
 
 STORE_ROLE = "Voucher Store Client"
 
@@ -54,6 +55,12 @@ def request_otp(
 @frappe.whitelist(methods=["POST"])
 def verify_otp(otp_request: str, otp: str, sale_total: float, sale_ref: str, cashier: str | None = None):
 	return as_store(lambda store: OtpFlow(store).verify_otp(otp_request, otp, sale_total, sale_ref, cashier))
+
+
+@frappe.whitelist(methods=["POST"])
+def redeem_voucher_id(voucher_id: str, sale_total: float, sale_ref: str, cashier: str | None = None):
+	"""Check a Voucher ID voucher and reserve it in one step, with no SMS code."""
+	return as_store(lambda store: VoucherIdFlow(store).redeem(voucher_id, sale_total, sale_ref, cashier))
 
 
 @frappe.whitelist(methods=["POST"])
