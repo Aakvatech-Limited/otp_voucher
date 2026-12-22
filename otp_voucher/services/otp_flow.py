@@ -6,6 +6,7 @@ from otp_voucher.services.locking import current_rows, lock_voucher, locked_doc,
 from otp_voucher.services.otp import generate_otp, hash_otp, otp_matches
 from otp_voucher.services.phone import InvalidMobileNumber, mask_mobile, normalize_mobile
 from otp_voucher.services.rate_limit import OtpRateLimiter
+from otp_voucher.services.redemption_method import SMS_METHOD
 from otp_voucher.services.result import Rejection, success
 from otp_voucher.services.settings import get_settings
 from otp_voucher.services.sms import OtpSmsSender, SmsDeliveryError
@@ -87,26 +88,16 @@ class OtpFlow:
 			frappe.db.set_value("Voucher OTP Request", row.name, "status", "Superseded")
 
 	def _reserve(self, voucher, request, sale_total, cashier):
-		now = now_datetime()
-		redemption = frappe.get_doc(
-			{
-				"doctype": "Voucher Redemption",
-				"status": "Reserved",
-				"voucher": voucher.name,
-				"masked_mobile_no": voucher.masked_mobile_no,
-				"amount": voucher.amount,
-				"currency": voucher.currency,
-				"store": self.store,
-				"cashier": cashier or request.cashier,
-				"sale_ref": request.sale_ref,
-				"sale_total": flt(sale_total),
-				"otp_request": request.name,
-				"reserved_at": now,
-				"reserved_until": add_to_date(now, minutes=self.settings.reservation_minutes),
-			}
-		).insert(ignore_permissions=True)
+		redemption = create_reservation(
+			self.store,
+			voucher,
+			request.sale_ref,
+			sale_total,
+			cashier or request.cashier,
+			self.settings,
+			otp_request=request.name,
+		)
 		request.db_set("status", "Verified")
-		set_voucher_state(voucher, "Reserved", current_redemption=redemption.name)
 		return redemption_reply(redemption)
 
 	def _record_failure(self, request):
@@ -176,6 +167,31 @@ class OtpFlow:
 			return normalize_mobile(mobile_no)
 		except InvalidMobileNumber as e:
 			raise Rejection("INVALID_MOBILE", str(e)) from None
+
+
+def create_reservation(store, voucher, sale_ref, sale_total, cashier, settings, otp_request=None):
+	"""Reserve a locked voucher for one store sale. The caller has checked the voucher."""
+	now = now_datetime()
+	redemption = frappe.get_doc(
+		{
+			"doctype": "Voucher Redemption",
+			"status": "Reserved",
+			"voucher": voucher.name,
+			"redemption_method": voucher.redemption_method or SMS_METHOD,
+			"masked_mobile_no": voucher.masked_mobile_no,
+			"amount": voucher.amount,
+			"currency": voucher.currency,
+			"store": store,
+			"cashier": cashier,
+			"sale_ref": sale_ref,
+			"sale_total": flt(sale_total),
+			"otp_request": otp_request,
+			"reserved_at": now,
+			"reserved_until": add_to_date(now, minutes=settings.reservation_minutes),
+		}
+	).insert(ignore_permissions=True)
+	set_voucher_state(voucher, "Reserved", current_redemption=redemption.name)
+	return redemption
 
 
 def assert_total_exceeds(sale_total, voucher):
