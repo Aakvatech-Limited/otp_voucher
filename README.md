@@ -8,15 +8,34 @@ This release covers Phase 1: a voucher is used in full on one sale.
 
 ## Functional coverage
 
-- **Voucher Batch.** One batch issues one voucher for each mobile number. The batch holds the purpose, the funder, the purchase or approval reference, the valid dates and the participating stores. The allocation table accepts an Excel upload. The batch lists every invalid or duplicate number by row.
+- **Voucher Batch.** One batch issues one voucher for each allocation row. The batch holds the purpose, the redemption method, the funder, the purchase or approval reference, the valid dates and the participating stores. The allocation table accepts an Excel upload. The batch lists every invalid or duplicate number by row.
+- **Redemption Method.** Each batch is **SMS Code** or **Voucher ID**. See [Redemption methods](#redemption-methods).
 - **OTP Voucher.** One voucher for each customer, with the status Active, Reserved, Pending Sale, Redeemed, Expired or Cancelled. An Issuer Administrator can cancel an unused voucher.
 - **Voucher OTP Request.** One record for each code sent. The app keeps only a hash of the code.
 - **Voucher Redemption.** One record for each reservation by a store, with the store, the sale reference and the invoice.
 - **Voucher Store.** One record for each participating store, linked to the API user of that store.
 - **Voucher Purpose.** Gift, Bonus, Reward and Other are created at install.
 - **Reports.** Voucher Register, and Voucher Redemption Reconciliation by store and invoice. Both reports mask the mobile numbers.
+- **QR code for print formats.** A print format made on the desk can show a voucher ID as a QR code with `<img src="{{ voucher_qr_code(doc.name) }}">`. The app ships no print format; each site designs its own voucher card.
 
 Navigation includes the Desktop entry, a Dock item, the module Sidebar and the **Vouchers** workspace.
+
+## Redemption methods
+
+| Method | At the till | Voucher ID | Mobile number |
+| --- | --- | --- | --- |
+| SMS Code | The cashier enters the mobile number. The customer reads out the code from the SMS. | From the naming series, for example `VCH-2026-00032` | Required |
+| Voucher ID | The cashier scans or types the voucher ID. There is no SMS. | Random, for example `VCH-7K3Q-9XPM` | Optional |
+
+A Voucher ID voucher works like cash: anyone who has the ID can spend it. Thus:
+
+- The ID has 8 random characters, so it cannot be guessed. The characters 0, O, 1 and I are not used.
+- If a store enters too many unknown IDs, voucher ID entry is locked for that store. The limit and the lock time are **Max Incorrect Attempts** and **Lockout (Minutes)** in OTP Voucher Settings.
+- An SMS Code voucher is never redeemed by its ID alone. Its IDs are sequential and easy to guess.
+- The mobile number search does not find a Voucher ID voucher.
+- Give the IDs only to the recipients, for example on a card printed from a print format made on the desk.
+
+The other rules are the same for both methods: the dates, the participating stores, the sale total, the reservation and the confirmation.
 
 ## How it works
 
@@ -54,12 +73,13 @@ The store sites call these whitelisted POST methods in `otp_voucher.api.store`:
 | `ping` | Test the connection and the store mapping. |
 | `request_otp` | Check the voucher and send a code. |
 | `verify_otp` | Check the code and reserve the voucher. |
+| `redeem_voucher_id` | Check a Voucher ID voucher and reserve it in one step, with no SMS. |
 | `start_submission` | Move the voucher to Pending Sale before the invoice is submitted. |
 | `abort_submission` | Return the voucher to Reserved if the submit fails. |
 | `confirm_redemption` | Mark the voucher as Redeemed. |
 | `release_redemption` | Free a reserved voucher. |
 
-Each reply is `{"ok": true, ...}`, or `{"ok": false, "code": "...", "message": "..."}`. The message is the text for the cashier. Examples of codes are `IN_USE`, `EXPIRED`, `SALE_TOTAL_TOO_LOW`, `OTP_EXPIRED`, `RESEND_TOO_SOON`, `LOCKED` and `BUSY`.
+Each reply is `{"ok": true, ...}`, or `{"ok": false, "code": "...", "message": "..."}`. The message is the text for the cashier. Examples of codes are `IN_USE`, `EXPIRED`, `SALE_TOTAL_TOO_LOW`, `OTP_EXPIRED`, `RESEND_TOO_SOON`, `LOCKED`, `BUSY`, `NOT_FOUND` and `CODE_REQUIRED`.
 
 ### Limits
 
@@ -128,13 +148,15 @@ The API secret is kept encrypted with the `encryption_key` of the site. Back up 
 ## Issue vouchers
 
 1. Open **Voucher Batch** and click **New**.
-2. Set the purpose, the funder, the reference, the valid dates and the participating stores. If you leave the stores empty, all stores can redeem the vouchers.
-3. Add one allocation row for each mobile number. For many rows, use **Upload**.
+2. Set the purpose, the redemption method, the funder, the reference, the valid dates and the participating stores. If you leave the stores empty, all stores can redeem the vouchers.
+3. Add one allocation row for each voucher. For an SMS Code batch, each row needs a mobile number. For many rows, use **Upload**.
 4. Submit the batch. The app creates one **Active** voucher for each row.
+5. For a Voucher ID batch, print a card for each voucher with your print format and give it to the recipient.
 
 ## Security
 
 - The app keeps only an HMAC-SHA256 hash of each code. The site encryption key is the hash key.
+- A Voucher ID voucher has a random ID and needs no code. Users who can read OTP Voucher can see these IDs, so give that permission only to issuer staff.
 - Mobile numbers are checked with the `phonenumbers` library and saved in the international format, for example `+255-712345678`. The app removes the `+` and the `-` before it sends the SMS.
 - The mobile number field has a higher permission level. Lists and reports show a masked number, for example `255******678`.
 - A store can see and change only the redemptions of that store.
@@ -145,6 +167,8 @@ The API secret is kept encrypted with the `encryption_key` of the site. Back up 
 - Partial redemption of a voucher on more than one sale (Phase 2).
 - An employer portal (Phase 2).
 - The cancellation or the return of a sale paid with a voucher. The store app blocks both.
+
+The [Product backlog](docs/backlog.md) tracks the delivery status and the acceptance of each item, including the work that is not in this release.
 
 ## Development
 
