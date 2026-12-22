@@ -8,6 +8,7 @@ from frappe.utils import add_days, flt, fmt_money, getdate, nowdate
 
 from otp_voucher.services.locking import lock_voucher, set_voucher_state
 from otp_voucher.services.phone import InvalidMobileNumber, normalize_mobile
+from otp_voucher.services.redemption_method import ID_METHOD, SMS_METHOD
 from otp_voucher.services.settings import get_settings
 
 
@@ -30,7 +31,7 @@ class VoucherBatch(Document):
 		)
 
 	def validate_allocations(self):
-		errors = AllocationValidator(self.allocations).errors()
+		errors = AllocationValidator(self.allocations, self.redemption_method).errors()
 		if errors:
 			frappe.throw(
 				"<br>".join(errors),
@@ -44,6 +45,7 @@ class VoucherBatch(Document):
 					"doctype": "OTP Voucher",
 					"purpose": self.purpose,
 					"voucher_batch": self.name,
+					"redemption_method": self.redemption_method,
 					"customer": self.customer,
 					"issuance_reference": self.issuance_reference,
 					"mobile_no": row.mobile_no,
@@ -71,8 +73,9 @@ class VoucherBatch(Document):
 class AllocationValidator:
 	"""Collect every allocation error at once, so a bulk import is fixed in one pass."""
 
-	def __init__(self, rows):
+	def __init__(self, rows, redemption_method=SMS_METHOD):
 		self.rows = rows
+		self.needs_mobile = redemption_method != ID_METHOD
 
 	def errors(self):
 		errors, seen = [], {}
@@ -85,11 +88,13 @@ class AllocationValidator:
 	def _row_error(self, row, seen):
 		if flt(row.amount) <= 0:
 			return _("amount must be more than zero")
+		if not row.mobile_no:
+			return _("mobile number is required") if self.needs_mobile else None
 		try:
 			row.mobile_no = normalize_mobile(row.mobile_no)
 		except InvalidMobileNumber as e:
 			return str(e)
-		if row.mobile_no in seen:
+		if self.needs_mobile and row.mobile_no in seen:
 			return _("duplicate of row {0} ({1})").format(seen[row.mobile_no], row.mobile_no)
 		seen[row.mobile_no] = row.idx
 		return None
