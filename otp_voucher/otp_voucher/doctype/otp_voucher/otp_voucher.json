@@ -9,6 +9,7 @@
   "status",
   "purpose",
   "voucher_batch",
+  "redemption_method",
   "customer",
   "issuance_reference",
   "column_break_voucher",
@@ -70,6 +71,16 @@
    "read_only": 1
   },
   {
+   "default": "SMS Code",
+   "description": "SMS Code: the customer gives the cashier a code sent to the mobile number. Voucher ID: the cashier enters only the voucher ID, so anyone with the ID can spend it.",
+   "fieldname": "redemption_method",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Redemption Method",
+   "options": "SMS Code\nVoucher ID",
+   "set_only_once": 1
+  },
+  {
    "fieldname": "customer",
    "fieldtype": "Link",
    "in_standard_filter": 1,
@@ -90,8 +101,8 @@
    "fieldname": "mobile_no",
    "fieldtype": "Phone",
    "label": "Mobile No",
+   "mandatory_depends_on": "eval:doc.redemption_method != 'Voucher ID'",
    "permlevel": 1,
-   "reqd": 1,
    "search_index": 1,
    "set_only_once": 1
   },
@@ -195,7 +206,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "OTP Voucher",
  "name": "OTP Voucher",
