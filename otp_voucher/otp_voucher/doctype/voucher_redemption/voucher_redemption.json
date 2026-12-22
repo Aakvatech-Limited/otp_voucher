@@ -8,6 +8,7 @@
   "naming_series",
   "status",
   "voucher",
+  "redemption_method",
   "purpose",
   "voucher_batch",
   "masked_mobile_no",
@@ -57,6 +58,13 @@
    "options": "OTP Voucher",
    "read_only": 1,
    "search_index": 1
+  },
+  {
+   "fieldname": "redemption_method",
+   "fieldtype": "Select",
+   "label": "Redemption Method",
+   "options": "SMS Code\nVoucher ID",
+   "read_only": 1
   },
   {
    "fetch_from": "voucher.purpose",
@@ -192,7 +200,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "OTP Voucher",
  "name": "Voucher Redemption",
