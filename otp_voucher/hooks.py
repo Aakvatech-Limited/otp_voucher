@@ -16,6 +16,8 @@ add_to_apps_screen = [
 	}
 ]
 
+jinja = {"methods": ["otp_voucher.services.voucher_id.voucher_qr_code"]}
+
 after_install = "otp_voucher.install.after_install"
 after_migrate = "otp_voucher.install.after_migrate"
 
