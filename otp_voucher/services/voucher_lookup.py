@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate, nowdate
 
+from otp_voucher.services.redemption_method import SMS_METHOD
 from otp_voucher.services.result import Rejection
 
 LOOKUP_FIELDS = ["name", "status", "amount", "currency", "valid_from", "valid_upto", "creation"]
@@ -22,7 +23,8 @@ class VoucherLookup:
 	def find(self):
 		vouchers = frappe.get_all(
 			"OTP Voucher",
-			filters={"mobile_no": self.mobile_no},
+			# A Voucher ID voucher is never redeemed with an SMS code, even if it has a number.
+			filters={"mobile_no": self.mobile_no, "redemption_method": SMS_METHOD},
 			fields=LOOKUP_FIELDS,
 			order_by="valid_upto asc, creation asc",
 		)
