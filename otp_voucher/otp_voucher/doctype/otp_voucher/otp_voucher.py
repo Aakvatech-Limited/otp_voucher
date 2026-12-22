@@ -8,16 +8,24 @@ from frappe.utils import add_days, flt, getdate, nowdate
 
 from otp_voucher.services.locking import lock_voucher, set_voucher_state
 from otp_voucher.services.phone import mask_mobile, normalize_mobile
+from otp_voucher.services.redemption_method import ID_METHOD, SMS_METHOD
 from otp_voucher.services.settings import get_settings
+from otp_voucher.services.voucher_id import new_voucher_id
 
 
 class OTPVoucher(Document):
 	"""A prepaid voucher assigned to a mobile number. It has no cash value and
 	no cash-out path: it can only be applied as a discount on a store sale."""
 
+	def autoname(self):
+		# A Voucher ID pays without an SMS code, so it must not be guessable.
+		# SMS Code vouchers keep the naming series.
+		if self.redemption_method == ID_METHOD:
+			self.name = new_voucher_id()
+
 	def validate(self):
-		self.mobile_no = normalize_mobile(self.mobile_no)
-		self.masked_mobile_no = mask_mobile(self.mobile_no)
+		self.redemption_method = self.redemption_method or SMS_METHOD
+		self.set_mobile_no()
 		self.set_defaults()
 		self.validate_amount_and_dates()
 		self.validate_status_change()
@@ -35,6 +43,12 @@ class OTPVoucher(Document):
 				_("Only an Active voucher can be cancelled. This voucher is {0}.").format(voucher.status)
 			)
 		set_voucher_state(voucher, "Cancelled")
+
+	def set_mobile_no(self):
+		if not self.mobile_no and self.redemption_method == SMS_METHOD:
+			frappe.throw(_("A mobile number is required for an SMS Code voucher."))
+		self.mobile_no = normalize_mobile(self.mobile_no) if self.mobile_no else None
+		self.masked_mobile_no = mask_mobile(self.mobile_no) if self.mobile_no else None
 
 	def set_defaults(self):
 		settings = get_settings()
