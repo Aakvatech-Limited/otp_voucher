@@ -8,6 +8,7 @@
   "naming_series",
   "title",
   "purpose",
+  "redemption_method",
   "customer",
   "issuance_reference",
   "column_break_batch",
@@ -45,6 +46,15 @@
    "in_standard_filter": 1,
    "label": "Purpose",
    "options": "Voucher Purpose",
+   "reqd": 1
+  },
+  {
+   "default": "SMS Code",
+   "description": "Voucher ID vouchers get a random ID and need no SMS code at the till. Anyone with the ID can spend the voucher, so give the IDs only to the recipients. The mobile number is optional for them.",
+   "fieldname": "redemption_method",
+   "fieldtype": "Select",
+   "label": "Redemption Method",
+   "options": "SMS Code\nVoucher ID",
    "reqd": 1
   },
   {
@@ -134,7 +144,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "OTP Voucher",
  "name": "Voucher Batch",
